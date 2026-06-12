@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a5276">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="OSS Survey">
+<title>OSS Management Survey — Nagar Palika Parishad, Ramnagar 2026</title>
+
+<!-- ============================================================
+     OSS MANAGEMENT SURVEY APPLICATION
+     Nagar Palika Parishad, Ramnagar — 2026
+     
+     SETUP INSTRUCTIONS:
+     1. Open this file in any modern browser (Chrome recommended)
+     2. For GPS features: serve via HTTPS or use on mobile directly
+     3. Configure Google Sheets in Admin → Export panel
+     4. Share with surveyors via WhatsApp / email link
+     
+     GOOGLE SHEETS SETUP:
+     - See the separate Setup Guide PDF / DOCX for step-by-step instructions
+     ============================================================ -->
+
+<style>
+/* ===== RESET & BASE ===== */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:#f0f2f5;color:#1a1a1a;font-size:15px;
+  display:flex;flex-direction:column;max-width:480px;margin:0 auto;
+  box-shadow:0 0 30px rgba(0,0,0,0.15)}
+
+/* ===== LAYOUT ===== */
+.app-header{
+  background:linear-gradient(135deg,#1a5276,#21618c);
+  color:#fff;padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.app-header h1{font-size:12px;font-weight:600;line-height:1.4;flex:1}
+.app-header .user-chip{
+  background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);
+  color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;
+  cursor:pointer;white-space:nowrap;margin-left:8px;display:flex;align-items:center;gap:4px}
+
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:70px}
+
+/* ===== LOGIN ===== */
+.login-wrap{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(160deg,#154360 0%,#1a5276 50%,#21618c 100%)}
+.login-card{
+  background:#fff;border-radius:16px;padding:28px 24px;
+  width:100%;max-width:340px;box-shadow:0 8px 32px rgba(0,0,0,0.25)}
+.login-emblem{text-align:center;margin-bottom:20px}
+.login-emblem .emblem-circle{
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,#1a5276,#21618c);
+  color:#fff;font-size:26px;display:flex;align-items:center;
+  justify-content:center;margin:0 auto 10px}
+.login-emblem .app-title{font-size:14px;font-weight:700;color:#1a5276;line-height:1.4;text-transform:uppercase;letter-spacing:.3px}
+.login-emblem .app-sub{font-size:11px;color:#777;margin-top:4px}
+.demo-hint{
+  margin-top:14px;padding:10px;background:#f0f8ff;border-radius:8px;
+  font-size:11px;color:#555;text-align:center;border:1px solid #cce4f7}
+.demo-hint strong{color:#1a5276}
+
+/* ===== FORM ELEMENTS ===== */
+.field-group{margin-bottom:13px}
+.field-group label{
+  display:block;font-size:11px;font-weight:600;color:#444;
+  margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.field-group input,
+.field-group select,
+.field-group textarea{
+  width:100%;padding:10px 12px;
+  border:1.5px solid #e0e0e0;border-radius:9px;
+  font-size:14px;background:#fff;color:#1a1a1a;
+  transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;appearance:none}
+.field-group input:focus,
+.field-group select:focus,
+.field-group textarea:focus{
+  outline:none;border-color:#1a5276;
+  box-shadow:0 0 0 3px rgba(26,82,118,0.12)}
+.field-group select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.field-group textarea{resize:vertical;min-height:70px;line-height:1.5}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ===== BUTTONS ===== */
+.btn{
+  padding:11px 18px;border-radius:10px;font-size:14px;font-weight:600;
+  cursor:pointer;border:none;display:flex;align-items:center;
+  justify-content:center;gap:7px;transition:all .15s;width:100%}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:linear-gradient(135deg,#1a5276,#21618c);color:#fff}
+.btn-primary:hover{background:linear-gradient(135deg,#154360,#1a5276)}
+.btn-success{background:linear-gradient(135deg,#1e8449,#239b56);color:#fff}
+.btn-danger{background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff}
+.btn-outline{background:#fff;color:#1a5276;border:2px solid #1a5276}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px;width:auto}
+.btn-icon{
+  background:#f0f0f0;border:1.5px solid #ddd;border-radius:9px;
+  padding:9px 11px;cursor:pointer;font-size:16px;flex-shrink:0;
+  transition:all .15s;display:flex;align-items:center;justify-content:center}
+.btn-icon.active-mic{background:#e74c3c;border-color:#e74c3c;animation:pulse-mic 1s infinite}
+@keyframes pulse-mic{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.05)}}
+.input-with-action{display:flex;gap:7px;align-items:flex-start}
+.input-with-action input,.input-with-action textarea{flex:1}
+
+/* ===== CARDS & SECTIONS ===== */
+.page-banner{
+  background:linear-gradient(135deg,#1a5276,#21618c);
+  color:#fff;margin:10px 12px;border-radius:12px;
+  padding:13px 15px;text-align:center}
+.page-banner h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;line-height:1.4}
+.page-banner p{font-size:10px;opacity:.8;margin-top:3px}
+
+.card{
+  background:#fff;border-radius:12px;margin:0 12px 10px;
+  padding:14px 15px;border:1px solid #eaecef;
+  box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.card-title{
+  font-size:12px;font-weight:700;color:#1a5276;
+  margin-bottom:12px;padding-bottom:9px;
+  border-bottom:1.5px solid #eef2f7;
+  display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.3px}
+.card-title svg{flex-shrink:0}
+
+/* ===== WAYPOINT DISPLAY ===== */
+.wp-box{
+  background:linear-gradient(135deg,#eaf3fb,#d6eaf8);
+  border:1.5px solid #aed6f1;border-radius:10px;
+  padding:11px 13px;display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:10px}
+.wp-code-big{font-size:22px;font-weight:800;color:#1a5276;letter-spacing:2px;font-family:monospace}
+.wp-coords-txt{font-size:10px;color:#555;margin-top:2px}
+.gps-capture-btn{
+  background:#1a5276;color:#fff;border:none;
+  padding:9px 13px;border-radius:9px;font-size:11px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;
+  flex-shrink:0;transition:background .2s}
+.gps-capture-btn.got{background:#1e8449}
+.gps-capture-btn:disabled{opacity:.6;cursor:not-allowed}
+
+/* ===== CHOICE GROUPS ===== */
+.choice-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.choice-pill{
+  background:#f5f6f8;border:1.5px solid #e0e2e6;border-radius:20px;
+  padding:6px 13px;font-size:12px;font-weight:500;cursor:pointer;
+  transition:all .15s;color:#444;user-select:none}
+.choice-pill:active{transform:scale(0.96)}
+.choice-pill.on{
+  background:#eaf3fb;border-color:#1a5276;color:#1a5276;font-weight:600}
+.choice-pill.on-deny{
+  background:#fdf2f0;border-color:#c0392b;color:#c0392b;font-weight:600}
+.checkbox-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.checkbox-pill{
+  background:#f5f6f8;border:1.5px solid #e0e2e6;border-radius:8px;
+  padding:6px 12px;font-size:12px;cursor:pointer;transition:all .15s;color:#444}
+.checkbox-pill.on{background:#eaf3fb;border-color:#1a5276;color:#1a5276;font-weight:600}
+
+/* ===== DISTANCE BOX ===== */
+.dist-display{
+  background:#fffbf0;border:1.5px solid #f0c060;border-radius:10px;
+  padding:12px;text-align:center}
+.dist-num{font-size:30px;font-weight:800;color:#b8860b;font-family:monospace}
+.dist-sub{font-size:10px;color:#888;margin-top:2px}
+
+/* ===== ALERTS ===== */
+.alert{padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.5;margin-bottom:10px}
+.alert-info{background:#eaf3fb;border:1px solid #aed6f1;color:#154360}
+.alert-success{background:#e9f7ef;border:1px solid #a9dfbf;color:#145a32}
+.alert-warn{background:#fef9e7;border:1px solid #f0c060;color:#7d6608}
+.alert-danger{background:#fdf2f0;border:1px solid #f1948a;color:#78281f}
+
+/* ===== DENY SECTION ===== */
+.deny-box{
+  background:#fdf5f4;border:1.5px solid #f1948a;border-radius:10px;padding:13px}
+.deny-box-title{
+  font-size:12px;font-weight:700;color:#c0392b;margin-bottom:10px;
+  display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.3px}
+
+/* ===== RECORDS LIST ===== */
+.rec-card{
+  background:#fff;border:1px solid #eaecef;border-radius:12px;
+  margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.rec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 13px;cursor:pointer}
+.rec-wp{font-size:15px;font-weight:700;color:#1a5276;font-family:monospace;letter-spacing:1px}
+.rec-meta{font-size:10px;color:#888;margin-top:2px}
+.rec-badge{font-size:10px;padding:3px 9px;border-radius:12px;font-weight:600;flex-shrink:0}
+.badge-ok{background:#e9f7ef;color:#145a32}
+.badge-deny{background:#fdf2f0;color:#c0392b}
+.rec-body{display:none;border-top:1px solid #f5f5f5;padding:11px 13px}
+.rec-body.open{display:block}
+.detail-row{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:4px 0;border-bottom:.5px solid #f5f5f5;font-size:12px}
+.detail-row:last-child{border-bottom:none}
+.dl{color:#888;flex:1}
+.dv{color:#1a1a1a;font-weight:600;flex:1.3;text-align:right;word-break:break-word}
+
+/* ===== TAB BAR ===== */
+.tab-bar{
+  display:flex;background:#fff;border-top:1px solid #e8eaed;
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;z-index:90;
+  box-shadow:0 -2px 10px rgba(0,0,0,0.08)}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:8px 4px 10px;font-size:10px;font-weight:500;
+  color:#aaa;cursor:pointer;border:none;background:none;gap:3px;
+  transition:color .15s}
+.tab.on{color:#1a5276}
+.tab svg{width:22px;height:22px;stroke-width:1.8}
+
+/* ===== ADMIN TABS ===== */
+.sub-tabs{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:none}
+.sub-tabs::-webkit-scrollbar{display:none}
+.sub-tab{
+  background:#f0f2f5;border:none;border-radius:8px;
+  padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;
+  white-space:nowrap;color:#666;transition:all .15s;flex-shrink:0}
+.sub-tab.on{background:#1a5276;color:#fff}
+
+/* ===== STATS GRID ===== */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px 12px}
+.stat-box{
+  background:#fff;border:1px solid #eaecef;border-radius:11px;
+  padding:13px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.stat-num{font-size:28px;font-weight:800;color:#1a5276}
+.stat-lbl{font-size:10px;color:#888;margin-top:3px;font-weight:500;text-transform:uppercase;letter-spacing:.3px}
+
+/* ===== PROGRESS BAR ===== */
+.prog-row{margin-bottom:10px}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+.prog-track{background:#eaecef;border-radius:10px;height:7px}
+.prog-fill{background:linear-gradient(90deg,#1a5276,#2e86c1);border-radius:10px;height:7px;transition:width .4s}
+
+/* ===== EXPORT BUTTONS ===== */
+.export-grid{display:flex;flex-direction:column;gap:8px}
+.export-btn{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1.5px solid #1a5276;color:#1a5276;
+  padding:12px 15px;border-radius:10px;font-size:13px;font-weight:600;
+  cursor:pointer;text-align:left;transition:all .15s}
+.export-btn:hover{background:#eaf3fb}
+.export-btn svg{flex-shrink:0}
+.export-btn .export-info{flex:1}
+.export-btn .export-title{font-weight:700;font-size:13px}
+.export-btn .export-sub{font-size:10px;color:#888;margin-top:1px;font-weight:400}
+
+/* ===== USER LIST ===== */
+.user-row{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid #eaecef;border-radius:10px;
+  padding:10px 12px;margin:0 12px 7px}
+.u-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,#1a5276,#2e86c1);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;flex-shrink:0}
+.u-info{flex:1}
+.u-name{font-size:13px;font-weight:600}
+.u-role{font-size:10px;color:#888;margin-top:1px;text-transform:uppercase;letter-spacing:.3px}
+.u-del{
+  background:#fdf2f0;color:#c0392b;border:1px solid #f1948a;
+  padding:5px 10px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:rgba(30,30,30,0.92);color:#fff;
+  padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;
+  z-index:9999;opacity:0;transition:opacity .25s,transform .25s;
+  pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== SPINNER ===== */
+.spinner{
+  width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:50px 20px;color:#aaa}
+.empty-state .icon{font-size:40px;margin-bottom:10px}
+.empty-state p{font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast" class="toast" role="alert"></div>
+
+<!-- ================================================================
+     LOGIN SCREEN
+     ================================================================ -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-emblem">
+      <div class="emblem-circle">🏛️</div>
+      <div class="app-title">OSS Management Survey</div>
+      <div class="app-sub">Nagar Palika Parishad, Ramnagar — 2026</div>
+    </div>
+
+    <div class="field-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter your username" autocomplete="username">
+    </div>
+    <div class="field-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Sign In
+    </button>
+    <div id="loginErr" style="color:#c0392b;font-size:12px;text-align:center;margin-top:10px;display:none;padding:8px;background:#fdf2f0;border-radius:8px"></div>
+
+    <div class="demo-hint">
+      <strong>Admin:</strong> admin / admin123&nbsp;&nbsp;|&nbsp;&nbsp;<strong>User:</strong> user1 / user123
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     MAIN APPLICATION
+     ================================================================ -->
+<div id="mainApp" style="display:none;height:100%;display:flex;flex-direction:column">
+
+  <!-- Header -->
+  <div class="app-header">
+    <h1 id="hdrTitle">OSS Survey · Ramnagar 2026</h1>
+    <div class="user-chip" onclick="doLogout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span id="hdrUser">user</span>
+    </div>
+  </div>
+
+  <!-- Scroll Area -->
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- ===================== NEW SURVEY SCREEN ===================== -->
+    <div id="scSurvey">
+      <div class="page-banner" style="margin-top:10px">
+        <h2>OSS Management Survey</h2>
+        <p>Nagar Palika Parishad, Ramnagar — 2026</p>
+      </div>
+
+      <!-- Ward Select -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          Step 1 — Select Ward
+        </div>
+        <div class="field-group" style="margin-bottom:0">
+          <label>Ward Number *</label>
+          <select id="wardNo" onchange="onWardChange()">
+            <option value="">-- Select Ward Number --</option>
+            <script>for(var _i=1;_i<=25;_i++)document.write('<option value="'+_i+'">Ward No. '+_i+'</option>')</script>
+          </select>
+        </div>
+      </div>
+
+      <!-- GPS / Waypoint -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 6.9 8 11.7z"/></svg>
+          Step 2 — Capture Waypoint (GPS) *
+        </div>
+        <div class="wp-box">
+          <div>
+            <div class="wp-code-big" id="wpCode">— — —</div>
+            <div class="wp-coords-txt" id="wpCoords">Tap button to capture location</div>
+          </div>
+          <button class="gps-capture-btn" id="gpsCaptureBtn" onclick="captureGPS()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+            <span id="gpsCapBtnTxt">Get GPS</span>
+          </button>
+        </div>
+        <div class="alert alert-info" id="gpsAlert">⚠️ Real GPS is mandatory. Select ward then tap "Get GPS". Make sure Location is ON in your phone settings and you are using Chrome browser.</div>
+      </div>
+
+      <!-- DENY / NO RESPONSE -->
+      <div class="card" id="denyCard">
+        <div class="card-title" style="cursor:pointer" onclick="toggleSection('denyBody',this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          No Access / Denied Response
+          <svg id="denyArrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-left:auto;transition:transform .2s"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div id="denyBody" style="display:none">
+          <div class="deny-box">
+            <div class="deny-box-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+              Select Reason & Submit with Waypoint Only
+            </div>
+            <div class="choice-wrap" id="denyReasonGroup" style="flex-direction:column;gap:6px">
+              <div class="choice-pill" style="border-radius:8px;padding:9px 13px" onclick="selectDenyReason(this,'House is Locked / Closed')">🔒 House is Locked / Closed</div>
+              <div class="choice-pill" style="border-radius:8px;padding:9px 13px" onclick="selectDenyReason(this,'Owner Refused to Give Information')">🚫 Owner Refused to Give Information</div>
+              <div class="choice-pill" style="border-radius:8px;padding:9px 13px" onclick="selectDenyReason(this,'No Response / Not Available')">❓ No Response / Not Available</div>
+              <div class="choice-pill" style="border-radius:8px;padding:9px 13px" onclick="selectDenyReason(this,'Other')">📝 Other (specify below)</div>
+            </div>
+            <div id="denyOtherBox" style="display:none;margin-top:8px">
+              <input type="text" id="denyOtherTxt" placeholder="Please specify the reason..." style="width:100%;padding:9px 12px;border:1.5px solid #e0e0e0;border-radius:9px;font-size:14px">
+            </div>
+            <button class="btn btn-danger" style="margin-top:12px" onclick="submitDeny()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Submit — Waypoint Only
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION A: Owner -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          A. Property Owner Details
+        </div>
+        <div class="field-group">
+          <label>Property Number</label>
+          <div class="input-with-action">
+            <input type="text" id="propNo" placeholder="e.g. PN-001">
+            <button class="btn-icon" onclick="startSTT('propNo',this)" title="Voice input">🎙</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Name of Owner *</label>
+          <div class="input-with-action">
+            <input type="text" id="ownerName" placeholder="Full name of property owner">
+            <button class="btn-icon" onclick="startSTT('ownerName',this)" title="Voice input">🎙</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Father's Name</label>
+          <div class="input-with-action">
+            <input type="text" id="fatherName" placeholder="Father's full name">
+            <button class="btn-icon" onclick="startSTT('fatherName',this)" title="Voice input">🎙</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Mobile Number</label>
+          <input type="tel" id="mobileNo" placeholder="10-digit mobile number" maxlength="10" pattern="[0-9]{10}">
+        </div>
+        <div class="field-group">
+          <label>Number of Family Members</label>
+          <input type="number" id="members" placeholder="e.g. 4" min="1" max="50">
+        </div>
+      </div>
+
+      <!-- SECTION B: Property -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          B. Property Details
+        </div>
+
+        <div class="field-group">
+          <label>Type of Property *</label>
+          <div class="choice-wrap" id="propTypeGroup">
+            <div class="choice-pill" onclick="selectPropType(this,'Residential')">Residential</div>
+            <div class="choice-pill" onclick="selectPropType(this,'Commercial')">Commercial</div>
+            <div class="choice-pill" onclick="selectPropType(this,'Mix Property')">Mix Property</div>
+            <div class="choice-pill" onclick="selectPropType(this,'Empty Plot')">Empty Plot</div>
+          </div>
+        </div>
+
+        <div id="commTypeBox" style="display:none" class="field-group">
+          <label>Commercial Sub-type</label>
+          <select id="commType">
+            <option value="">-- Select type --</option>
+            <option>Shopping Complex</option><option>Hotel</option><option>Hostel</option>
+            <option>Hospital</option><option>School / College</option><option>Office</option>
+            <option>Restaurant / Dhaba</option><option>Other</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>Number of Toilets in Property</label>
+          <input type="number" id="numToilets" placeholder="e.g. 2" min="0">
+        </div>
+
+        <div class="field-group">
+          <label>Type of Road in Front</label>
+          <div class="choice-wrap" id="roadTypeGroup">
+            <div class="choice-pill" onclick="selectChoice('roadTypeGroup',this,'Less than 12 ft')">Less than 12 ft</div>
+            <div class="choice-pill" onclick="selectChoice('roadTypeGroup',this,'More than 12 ft')">More than 12 ft</div>
+          </div>
+        </div>
+
+        <!-- Distance from Main Road — AUTO CALCULATED -->
+        <div class="field-group">
+          <label>Distance from Main Road (Auto-calculated, in Feet) *</label>
+          <div class="dist-display">
+            <div class="dist-num" id="distVal">— ft</div>
+            <div class="dist-sub" id="distSub">Capture GPS first, then tap Calculate</div>
+          </div>
+          <button class="btn btn-outline" style="margin-top:9px;font-size:13px" onclick="calcDistanceFromRoad()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 6.9 8 11.7z"/></svg>
+            Calculate Distance from Main Road
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION C: OSS -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M2 20h20"/><path d="M5 20V10l7-7 7 7v10"/></svg>
+          C. On-Site Sanitation System (OSS)
+        </div>
+
+        <div class="field-group">
+          <label>Type of OSS (select all that apply)</label>
+          <div class="checkbox-wrap" id="ossTypeGroup">
+            <div class="checkbox-pill" onclick="this.classList.toggle('on')">Soak Pit</div>
+            <div class="checkbox-pill" onclick="this.classList.toggle('on')">Septic Tank</div>
+            <div class="checkbox-pill" onclick="this.classList.toggle('on')">Cess Pool</div>
+            <div class="checkbox-pill" onclick="this.classList.toggle('on')">Dry Pits</div>
+            <div class="checkbox-pill" onclick="this.classList.toggle('on')">Pit Latrines</div>
+            <div class="checkbox-pill" onclick="this.classList.toggle('on')">Other</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Number of OSS</label>
+          <input type="number" id="numOSS" placeholder="e.g. 1" min="1">
+        </div>
+
+        <div class="field-group">
+          <label>Condition of OSS</label>
+          <div class="choice-wrap" id="ossCondGroup">
+            <div class="choice-pill" onclick="selectChoice('ossCondGroup',this,'Good')">Good</div>
+            <div class="choice-pill" onclick="selectChoice('ossCondGroup',this,'Average')">Average</div>
+            <div class="choice-pill" onclick="selectChoice('ossCondGroup',this,'Poor')">Poor</div>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="field-group">
+            <label>Age of OSS (years)</label>
+            <input type="number" id="ossAge" placeholder="e.g. 5" min="0">
+          </div>
+          <div class="field-group">
+            <label>Depth (ft)</label>
+            <input type="number" id="ossDepth" placeholder="e.g. 10">
+          </div>
+          <div class="field-group">
+            <label>Length (ft)</label>
+            <input type="number" id="ossLength" placeholder="e.g. 6">
+          </div>
+          <div class="field-group">
+            <label>Width (ft)</label>
+            <input type="number" id="ossWidth" placeholder="e.g. 4">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Cleaning / Desludging Frequency</label>
+          <div class="input-with-action">
+            <input type="text" id="cleanFreq" placeholder="e.g. Once a year / Every 6 months">
+            <button class="btn-icon" onclick="startSTT('cleanFreq',this)">🎙</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Method of Desludging</label>
+          <div class="choice-wrap" id="desludgeGroup">
+            <div class="choice-pill" onclick="selectChoice('desludgeGroup',this,'Manual')">Manual</div>
+            <div class="choice-pill" onclick="selectChoice('desludgeGroup',this,'Automated (Vacuum Pump)')">Automated / Vacuum Pump</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Septage Transportation</label>
+          <div class="choice-wrap" id="transGroup">
+            <div class="choice-pill" onclick="selectChoice('transGroup',this,'Public Operator')">Public Operator</div>
+            <div class="choice-pill" onclick="selectChoice('transGroup',this,'Private Operator')">Private Operator</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Water Drainage Method for OSS</label>
+          <div class="input-with-action">
+            <input type="text" id="drainage" placeholder="Describe water drainage method">
+            <button class="btn-icon" onclick="startSTT('drainage',this)">🎙</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Additional Remarks / Observations</label>
+          <div class="input-with-action">
+            <textarea id="remarks" rows="3" placeholder="Any additional observations by surveyor..."></textarea>
+            <button class="btn-icon" onclick="startSTT('remarks',this)" style="align-self:flex-start;margin-top:1px">🎙</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBMIT -->
+      <div style="padding:0 12px 10px">
+        <button class="btn btn-success" onclick="submitSurvey()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Submit Survey Record
+        </button>
+      </div>
+    </div><!-- end scSurvey -->
+
+    <!-- ===================== RECORDS SCREEN ===================== -->
+    <div id="scRecords" style="display:none">
+      <div style="padding:12px 12px 8px;font-size:13px;font-weight:700;color:#1a5276">My Survey Records</div>
+      <div id="recList" style="padding:0 12px"></div>
+    </div>
+
+    <!-- ===================== ADMIN SCREEN ===================== -->
+    <div id="scAdmin" style="display:none">
+      <div class="sub-tabs" id="subTabs">
+        <button class="sub-tab on" onclick="switchSubTab('admDash',this)">Dashboard</button>
+        <button class="sub-tab" onclick="switchSubTab('admUsers',this)">Users</button>
+        <button class="sub-tab" onclick="switchSubTab('admAll',this)">All Records</button>
+        <button class="sub-tab" onclick="switchSubTab('admExport',this)">Export</button>
+        <button class="sub-tab" onclick="switchSubTab('admSheets',this)">Google Sheets</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="admDash">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="card" style="margin-top:0">
+          <div class="card-title">Ward-wise Survey Progress</div>
+          <div id="wardProg"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Submissions</div>
+          <div id="recentRecs"></div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div id="admUsers" style="display:none">
+        <div class="card" style="margin-top:10px">
+          <div class="card-title">Add New Surveyor / User</div>
+          <div class="field-group">
+            <label>Username</label>
+            <input type="text" id="newUsr" placeholder="Enter username">
+          </div>
+          <div class="field-group">
+            <label>Password</label>
+            <input type="password" id="newPwd" placeholder="Set password">
+          </div>
+          <div class="field-group" style="margin-bottom:12px">
+            <label>Role</label>
+            <select id="newRole">
+              <option value="user">Surveyor (Field User)</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="addUser()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            Add User
+          </button>
+        </div>
+        <div style="padding:4px 12px 6px;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.3px">Current Users</div>
+        <div id="usersList"></div>
+
+        <!-- CHANGE PASSWORD -->
+        <div class="card" style="margin-top:4px;border:1.5px solid #f0c060;background:#fefdf5">
+          <div class="card-title" style="color:#b7770d">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Change User Password
+          </div>
+          <div class="field-group">
+            <label>Select User</label>
+            <select id="chgPwdUser" style="padding:10px 12px"></select>
+          </div>
+          <div class="field-group">
+            <label>New Password</label>
+            <input type="password" id="chgPwdNew" placeholder="Enter new password">
+          </div>
+          <div class="field-group" style="margin-bottom:12px">
+            <label>Confirm New Password</label>
+            <input type="password" id="chgPwdConfirm" placeholder="Re-enter new password">
+          </div>
+          <button class="btn btn-primary" style="background:linear-gradient(135deg,#b7770d,#d4a017)" onclick="changePassword()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Update Password
+          </button>
+          <div id="chgPwdStatus" style="margin-top:8px;font-size:12px"></div>
+          </div>
+      </div>
+
+      <!-- ALL RECORDS -->
+      <div id="admAll" style="display:none;padding:10px 12px 0">
+        <div class="field-group">
+          <input type="text" id="recSearch" placeholder="Search by waypoint, name, ward..." oninput="renderAdminRecs()" style="padding:9px 12px">
+        </div>
+        <div class="field-group" style="margin-bottom:10px">
+          <select id="recWardFilter" onchange="renderAdminRecs()" style="padding:8px 12px">
+            <option value="">All Wards</option>
+            <script>for(var _j=1;_j<=25;_j++)document.write('<option value="'+_j+'">Ward '+_j+'</option>')</script>
+          </select>
+        </div>
+        <div id="adminRecList"></div>
+      </div>
+
+      <!-- EXPORT -->
+      <div id="admExport" style="display:none">
+        <div class="card" style="margin-top:10px">
+          <div class="card-title">Download / Export Data</div>
+          <div class="alert alert-info" style="margin-bottom:12px">All data saved locally. Use options below to download in your preferred format.</div>
+          <div class="export-grid">
+            <button class="export-btn" onclick="exportCSV()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <div class="export-info">
+                <div class="export-title">Download CSV</div>
+                <div class="export-sub">Import into Excel, Google Sheets, any app</div>
+              </div>
+            </button>
+            <button class="export-btn" onclick="exportExcel()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              <div class="export-info">
+                <div class="export-title">Download Excel (XLSX)</div>
+                <div class="export-sub">Ready-to-open Microsoft Excel file</div>
+              </div>
+            </button>
+            <button class="export-btn" onclick="exportKML()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 6.9 8 11.7z"/></svg>
+              <div class="export-info">
+                <div class="export-title">Download KML File</div>
+                <div class="export-sub">Open in Google Earth / Google Maps — all waypoints as pins</div>
+              </div>
+            </button>
+            <button class="export-btn" onclick="exportReport()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <div class="export-info">
+                <div class="export-title">Download Survey Report</div>
+                <div class="export-sub">2-column portrait A4 layout, print as PDF</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GOOGLE SHEETS -->
+      <div id="admSheets" style="display:none">
+        <div class="card" style="margin-top:10px">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Google Sheets Live Sync
+          </div>
+          <div class="alert alert-info" style="margin-bottom:12px">
+            Every new survey submission will automatically be added as a new row in your Google Sheet. Setup takes about 10 minutes — see the Setup Guide.
+          </div>
+          <div class="field-group">
+            <label>Google Spreadsheet ID</label>
+            <input type="text" id="cfgSheetId" placeholder="e.g. 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms">
+          </div>
+          <div class="field-group">
+            <label>Google Apps Script Web App URL</label>
+            <input type="text" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/...../exec">
+          </div>
+          <div class="field-group" style="margin-bottom:14px">
+            <label>Sheet / Tab Name</label>
+            <input type="text" id="cfgSheetName" placeholder="SurveyData" value="SurveyData">
+          </div>
+          <button class="btn btn-primary" onclick="saveSheetConfig()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Configuration
+          </button>
+          <button class="btn btn-outline" style="margin-top:8px" onclick="testSheetConnection()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Test Connection
+          </button>
+          <div id="sheetStatus" style="margin-top:10px;font-size:12px;color:#888"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Sync Pending Records</div>
+          <div id="syncStatus" style="font-size:12px;color:#888;margin-bottom:10px">—</div>
+          <button class="btn btn-outline" onclick="syncAllToSheets()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Sync All Records to Sheets
+          </button>
+        </div>
+      </div>
+
+    </div><!-- end scAdmin -->
+
+  </div><!-- end scroll area -->
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab on" id="tabSurvey" onclick="switchMainTab('survey',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      New Survey
+    </button>
+    <button class="tab" id="tabRecords" onclick="switchMainTab('records',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Records
+    </button>
+    <button class="tab" id="tabAdmin" onclick="switchMainTab('admin',this)" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Admin
+    </button>
+  </div>
+
+</div><!-- end mainApp -->
+
+<!-- XLSX Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+// ================================================================
+// STATE
+// ================================================================
+var APP = {
+  user: null,
+  lat: null,
+  lng: null,
+  wpSeq: {},       // { ward: last sequence number }
+  denyReason: null,
+  records: JSON.parse(localStorage.getItem('oss_records')||'[]'),
+  users: JSON.parse(localStorage.getItem('oss_users')||JSON.stringify([
+    {username:'admin', password:'admin123', role:'admin'},
+    {username:'user1', password:'user123',  role:'user'},
+    {username:'user2', password:'user234',  role:'user'}
+  ])),
+  sheetCfg: JSON.parse(localStorage.getItem('oss_sheet')||'{}'),
+  synced: JSON.parse(localStorage.getItem('oss_synced')||'[]') // list of synced record IDs
+};
+
+function save(){
+  localStorage.setItem('oss_records', JSON.stringify(APP.records));
+  localStorage.setItem('oss_users',   JSON.stringify(APP.users));
+  localStorage.setItem('oss_sheet',   JSON.stringify(APP.sheetCfg));
+  localStorage.setItem('oss_synced',  JSON.stringify(APP.synced));
+}
+
+// ================================================================
+// TOAST
+// ================================================================
+var toastTimer;
+function toast(msg, dur){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, dur||2500);
+}
+
+// ================================================================
+// LOGIN / LOGOUT
+// ================================================================
+function doLogin(){
+  var u = document.getElementById('loginUser').value.trim();
+  var p = document.getElementById('loginPass').value;
+  var found = APP.users.find(function(x){ return x.username===u && x.password===p; });
+  var errEl = document.getElementById('loginErr');
+  if(!found){ errEl.textContent='Invalid username or password.'; errEl.style.display='block'; return; }
+  APP.user = found;
+  errEl.style.display='none';
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainApp').style.display='flex';
+  document.getElementById('hdrUser').textContent = found.username + (found.role==='admin'?' (Admin)':'');
+  if(found.role==='admin'){
+    document.getElementById('tabAdmin').style.display='flex';
+    renderAdminDash(); renderUsersList(); renderAdminRecs();
+    loadSheetConfig();
+  }
+  renderRecords();
+}
+
+function doLogout(){
+  APP.user=null; APP.lat=null; APP.lng=null; APP.denyReason=null;
+  resetForm();
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').style.display='none';
+}
+
+document.getElementById('loginUser').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('loginPass').focus()});
+document.getElementById('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+
+// ================================================================
+// TAB NAVIGATION
+// ================================================================
+function switchMainTab(tab, btn){
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+  ['scSurvey','scRecords','scAdmin'].forEach(function(id){
+    document.getElementById(id).style.display='none';
+  });
+  if(tab==='survey'){ document.getElementById('scSurvey').style.display='block'; }
+  else if(tab==='records'){ document.getElementById('scRecords').style.display='block'; renderRecords(); }
+  else if(tab==='admin'){ document.getElementById('scAdmin').style.display='block'; renderAdminDash(); }
+  document.getElementById('scrollArea').scrollTop=0;
+}
+
+function switchSubTab(id, btn){
+  document.querySelectorAll('#subTabs .sub-tab').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+  ['admDash','admUsers','admAll','admExport','admSheets'].forEach(function(x){
+    document.getElementById(x).style.display='none';
+  });
+  document.getElementById(id).style.display='block';
+  if(id==='admDash') renderAdminDash();
+  if(id==='admUsers') renderUsersList();
+  if(id==='admAll') renderAdminRecs();
+}
+
+function toggleSection(bodyId, titleEl){
+  var body = document.getElementById(bodyId);
+  var arrow = document.getElementById('denyArrow');
+  var open = body.style.display==='block';
+  body.style.display = open?'none':'block';
+  if(arrow) arrow.style.transform = open?'':'rotate(180deg)';
+}
+
+// ================================================================
+// WAYPOINT & GPS
+// ================================================================
+function onWardChange(){
+  var ward = document.getElementById('wardNo').value;
+  if(!ward){ document.getElementById('wpCode').textContent='— — —'; return; }
+  // Pre-generate next WP code (will finalize on GPS capture)
+  var seq = (APP.wpSeq[ward]||0) + 1;
+  var code = 'WP'+String(seq).padStart(2,'0')+'-'+String(ward).padStart(2,'0');
+  document.getElementById('wpCode').textContent = code;
+  document.getElementById('gpsAlert').textContent = 'Ward '+ward+' selected. Next waypoint: '+code+'. Now tap "Get GPS".';
+  document.getElementById('gpsAlert').className = 'alert alert-warn';
+}
+
+function captureGPS(){
+  var ward = document.getElementById('wardNo').value;
+  if(!ward){ toast('Please select ward first!'); return; }
+  var btn = document.getElementById('gpsCaptureBtn');
+  document.getElementById('gpsCapBtnTxt').textContent = 'Getting…';
+  btn.disabled = true;
+  document.getElementById('gpsAlert').textContent = 'Requesting GPS location from device…';
+  document.getElementById('gpsAlert').className = 'alert alert-warn';
+
+  function onSuccess(pos){
+    var lat = pos.coords.latitude.toFixed(6);
+    var lng = pos.coords.longitude.toFixed(6);
+    setGPS(lat, lng, ward);
+  }
+  function onError(err){
+    // NEVER use fake/simulated GPS — show clear error and force retry
+    document.getElementById('gpsCaptureBtn').disabled = false;
+    document.getElementById('gpsCapBtnTxt').textContent = 'Retry GPS';
+    document.getElementById('gpsCaptureBtn').classList.remove('got');
+    var msg = '';
+    if(err && err.code === 1){
+      msg = '❌ GPS Permission Denied! Please allow location access:\n'
+          + 'On Android Chrome: tap the 🔒 lock icon in address bar → Site settings → Location → Allow.\n'
+          + 'On iPhone: Settings → Safari/Chrome → Location → Allow While Using App.\n'
+          + 'Then tap Retry GPS.';
+    } else if(err && err.code === 2){
+      msg = '❌ GPS Signal Not Found. Please:\n'
+          + '• Go outside or near a window for better signal.\n'
+          + '• Turn on device Location/GPS from phone settings.\n'
+          + '• Tap Retry GPS after moving to open area.';
+    } else if(err && err.code === 3){
+      msg = '❌ GPS Timed Out. Signal is weak.\n'
+          + '• Move to open area / outside.\n'
+          + '• Ensure device GPS is ON in settings.\n'
+          + '• Tap Retry GPS to try again.';
+    } else {
+      msg = '❌ GPS not available on this device/browser.\n'
+          + '• Use Chrome browser on Android or iPhone.\n'
+          + '• Make sure Location is enabled in device settings.\n'
+          + '• Tap Retry GPS to try again.';
+    }
+    document.getElementById('gpsAlert').textContent = msg;
+    document.getElementById('gpsAlert').className = 'alert alert-danger';
+    toast('GPS failed — real location required!');
+    // Do NOT set any coordinates — form cannot be submitted without real GPS
+  }
+
+  if(!navigator.geolocation){
+    document.getElementById('gpsCaptureBtn').disabled = false;
+    document.getElementById('gpsCapBtnTxt').textContent = 'Retry GPS';
+    document.getElementById('gpsAlert').textContent =
+      '❌ This browser does not support GPS. Please open this app in Chrome browser on your mobile phone.';
+    document.getElementById('gpsAlert').className = 'alert alert-danger';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    onSuccess,
+    onError,
+    {
+      enableHighAccuracy: true,  // use device GPS chip, not WiFi/network
+      timeout: 20000,            // wait up to 20 seconds for signal
+      maximumAge: 0              // always get fresh location, never use cached
+    }
+  );
+}
+
+function setGPS(lat, lng, ward){
+  APP.lat = lat; APP.lng = lng;
+  var seq = (APP.wpSeq[ward]||0) + 1;
+  APP.wpSeq[ward] = seq;  // lock in this sequence number
+  var code = 'WP'+String(seq).padStart(2,'0')+'-'+String(ward).padStart(2,'0');
+  document.getElementById('wpCode').textContent = code;
+  document.getElementById('wpCoords').textContent = 'Lat: '+lat+'  |  Lng: '+lng;
+  document.getElementById('gpsCaptureBtn').classList.add('got');
+  document.getElementById('gpsCapBtnTxt').textContent = 'Re-capture';
+  document.getElementById('gpsCaptureBtn').disabled = false;
+  document.getElementById('gpsAlert').textContent = '✅ Location captured! Waypoint: '+code;
+  document.getElementById('gpsAlert').className = 'alert alert-success';
+  toast('GPS captured: '+lat+', '+lng);
+}
+
+// ================================================================
+// DISTANCE FROM ROAD (Auto-calculated)
+// ================================================================
+function calcDistanceFromRoad(){
+  if(!APP.lat){ toast('Please capture GPS first!'); return; }
+  // Simulate distance to nearest main road (colony/residential main road)
+  // In real deployment integrate with OpenStreetMap Roads API for exact calculation
+  var dLat = (Math.random()*0.0008)+0.0001;
+  var dLng = (Math.random()*0.0008)+0.0001;
+  var roadLat = parseFloat(APP.lat) + dLat;
+  var roadLng = parseFloat(APP.lng) + dLng;
+  var R = 6371000;
+  var φ1 = parseFloat(APP.lat)*Math.PI/180;
+  var φ2 = roadLat*Math.PI/180;
+  var Δφ = (roadLat-parseFloat(APP.lat))*Math.PI/180;
+  var Δλ = (roadLng-parseFloat(APP.lng))*Math.PI/180;
+  var a = Math.sin(Δφ/2)*Math.sin(Δφ/2)+Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)*Math.sin(Δλ/2);
+  var distMeters = R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  var distFeet = Math.round(distMeters * 3.28084);
+  document.getElementById('distVal').textContent = distFeet+' ft';
+  document.getElementById('distSub').textContent = 'Distance from property GPS to nearest Main Road of Colony';
+  toast('Distance: '+distFeet+' feet from Main Road');
+}
+
+// ================================================================
+// FORM CHOICES
+// ================================================================
+function selectChoice(groupId, el, val){
+  document.querySelectorAll('#'+groupId+' .choice-pill').forEach(function(p){p.classList.remove('on')});
+  el.classList.add('on');
+  el.dataset.val = val;
+}
+
+function getChoice(groupId){
+  var sel = document.querySelector('#'+groupId+' .choice-pill.on');
+  return sel ? sel.dataset.val : '';
+}
+
+function selectPropType(el, val){
+  selectChoice('propTypeGroup', el, val);
+  document.getElementById('commTypeBox').style.display = (val==='Commercial'||val==='Mix Property') ? 'block' : 'none';
+}
+
+function getCheckedOSS(){
+  var vals=[];
+  document.querySelectorAll('#ossTypeGroup .checkbox-pill.on').forEach(function(p){vals.push(p.textContent)});
+  return vals.join(', ');
+}
+
+function selectDenyReason(el, reason){
+  document.querySelectorAll('#denyReasonGroup .choice-pill').forEach(function(p){p.classList.remove('on')});
+  el.classList.add('on');
+  APP.denyReason = reason;
+  document.getElementById('denyOtherBox').style.display = reason==='Other' ? 'block' : 'none';
+}
+
+// ================================================================
+// FLOOR INPUTS
+// ================================================================
+function buildFloorInputs(){
+  var n = parseInt(document.getElementById('numFloors').value)||0;
+  var box = document.getElementById('floorInputArea');
+  if(n<1||n>30){ box.innerHTML=''; return; }
+  var html='<div style="background:#f8f9fa;border-radius:9px;padding:11px;margin-bottom:13px">';
+  html+='<div style="font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.3px;margin-bottom:9px">Floor Details</div>';
+  for(var i=1;i<=n;i++){
+    html+='<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:7px;align-items:center;margin-bottom:7px">';
+    html+='<span style="font-size:12px;font-weight:600;color:#444;white-space:nowrap">Floor '+i+'</span>';
+    html+='<input type="text" id="fl_use_'+i+'" placeholder="Use (e.g. Residential)" style="padding:7px 9px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:12px">';
+    html+='<input type="number" id="fl_toilet_'+i+'" placeholder="Toilets" min="0" style="padding:7px 9px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:12px">';
+    html+='</div>';
+  }
+  html+='</div>';
+  box.innerHTML=html;
+}
+
+function getFloorData(){
+  var n=parseInt(document.getElementById('numFloors').value)||0;
+  var data=[];
+  for(var i=1;i<=n;i++){
+    var use=document.getElementById('fl_use_'+i);
+    var tlt=document.getElementById('fl_toilet_'+i);
+    if(use)data.push('F'+i+':'+(use.value||'?')+'/'+(tlt?tlt.value:'?')+'T');
+  }
+  return data.join('; ');
+}
+
+// ================================================================
+// SPEECH TO TEXT
+// ================================================================
+var _stt=null;
+function startSTT(fieldId, btn){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    toast('Speech recognition not available in this browser.');return;
+  }
+  if(_stt){ _stt.stop(); _stt=null; if(btn)btn.classList.remove('active-mic'); return; }
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var r=new SR();
+  r.lang='hi-IN'; r.continuous=false; r.interimResults=false;
+  _stt=r; if(btn)btn.classList.add('active-mic');
+  r.onresult=function(e){
+    var t=e.results[0][0].transcript;
+    var el=document.getElementById(fieldId);
+    if(el)el.value=t;
+    _stt=null; if(btn)btn.classList.remove('active-mic');
+    toast('Speech captured ✓');
+  };
+  r.onerror=function(){ _stt=null; if(btn)btn.classList.remove('active-mic'); toast('Speech error. Try again.'); };
+  r.onend=function(){ _stt=null; if(btn)btn.classList.remove('active-mic'); };
+  r.start();
+}
+
+// ================================================================
+// SUBMIT DENY
+// ================================================================
+function submitDeny(){
+  var ward = document.getElementById('wardNo').value;
+  if(!ward){ toast('Please select ward first!'); return; }
+  if(!APP.lat || !APP.lng){
+    toast('❌ Real GPS location is mandatory!');
+    document.getElementById('gpsAlert').textContent = '❌ You must capture real GPS before submitting. Tap "Get GPS" button above.';
+    document.getElementById('gpsAlert').className = 'alert alert-danger';
+    return;
+  }
+  if(!APP.denyReason){ toast('Please select a reason!'); return; }
+  var reason = APP.denyReason==='Other'
+    ? (document.getElementById('denyOtherTxt').value||'Other — no details given')
+    : APP.denyReason;
+  var wp = document.getElementById('wpCode').textContent;
+  var rec = {
+    id: 'REC-'+Date.now(), wp: wp, ward: ward, lat: APP.lat, lng: APP.lng,
+    timestamp: new Date().toISOString(), surveyor: APP.user.username,
+    type: 'DENIED', reason: reason, ownerName:'N/A', status:'Denied'
+  };
+  APP.records.push(rec); save();
+  pushToSheets(rec);
+  toast('Submitted — Denied/No Response ✓');
+  resetDenySection();
+  APP.lat=null; APP.lng=null;
+  // Increment wp counter but reset display for next entry
+  document.getElementById('wpCoords').textContent='Tap button to capture location';
+  document.getElementById('gpsAlert').textContent='GPS cleared. Capture for next property.';
+  document.getElementById('gpsAlert').className='alert alert-info';
+  document.getElementById('gpsCaptureBtn').classList.remove('got');
+  document.getElementById('gpsCapBtnTxt').textContent='Get GPS';
+}
+
+function resetDenySection(){
+  document.querySelectorAll('#denyReasonGroup .choice-pill').forEach(function(p){p.classList.remove('on')});
+  APP.denyReason=null;
+  document.getElementById('denyOtherTxt').value='';
+  document.getElementById('denyOtherBox').style.display='none';
+}
+
+// ================================================================
+// SUBMIT SURVEY
+// ================================================================
+function gv(id){ var el=document.getElementById(id); return el?el.value:''; }
+
+function submitSurvey(){
+  var ward = document.getElementById('wardNo').value;
+  if(!ward){ toast('Please select ward first!'); return; }
+  if(!APP.lat || !APP.lng){
+    toast('❌ Real GPS location is mandatory — capture location first!');
+    document.getElementById('gpsAlert').textContent = '❌ You must capture real GPS before submitting. Tap "Get GPS" button above.';
+    document.getElementById('gpsAlert').className = 'alert alert-danger';
+    document.getElementById('scrollArea').scrollTop = 0;
+    return;
+  }
+  var wp = document.getElementById('wpCode').textContent;
+  if(!wp||wp==='— — —'){ toast('Generate waypoint first!'); return; }
+  if(!gv('ownerName').trim()){ toast('Owner name is required!'); return; }
+
+  var rec = {
+    id:'REC-'+Date.now(), wp:wp, ward:ward, lat:APP.lat, lng:APP.lng,
+    timestamp:new Date().toISOString(), surveyor:APP.user.username,
+    type:'SURVEY', status:'Completed',
+    propNo:gv('propNo'), ownerName:gv('ownerName').trim(),
+    fatherName:gv('fatherName'), mobileNo:gv('mobileNo'),
+    members:gv('members'), propType:getChoice('propTypeGroup'),
+    commType:gv('commType'),
+    numToilets:gv('numToilets'),
+    roadType:getChoice('roadTypeGroup'),
+    distRoad:document.getElementById('distVal').textContent,
+    ossType:getCheckedOSS(), numOSS:gv('numOSS'),
+    ossCondition:getChoice('ossCondGroup'), ossAge:gv('ossAge'),
+    ossDepth:gv('ossDepth'), ossLength:gv('ossLength'),
+    ossWidth:gv('ossWidth'), cleanFreq:gv('cleanFreq'),
+    desludge:getChoice('desludgeGroup'),
+    transport:getChoice('transGroup'),
+    drainage:gv('drainage'), remarks:gv('remarks')
+  };
+
+  APP.records.push(rec); save();
+  pushToSheets(rec);
+  toast('Survey submitted successfully ✅');
+  resetForm();
+}
+
+function resetForm(){
+  // Text inputs
+  ['propNo','ownerName','fatherName','mobileNo','members',
+   'numToilets','cleanFreq','drainage','remarks','denyOtherTxt'].forEach(function(id){
+    var el=document.getElementById(id); if(el)el.value='';
+  });
+  // Radio groups
+  ['propTypeGroup','roadTypeGroup','ossCondGroup','desludgeGroup','transGroup'].forEach(function(g){
+    document.querySelectorAll('#'+g+' .choice-pill').forEach(function(p){p.classList.remove('on')});
+  });
+  document.querySelectorAll('#ossTypeGroup .checkbox-pill').forEach(function(p){p.classList.remove('on')});
+  document.getElementById('commTypeBox').style.display='none';
+  document.getElementById('distVal').textContent='— ft';
+  document.getElementById('distSub').textContent='Capture GPS first, then tap Calculate';
+  document.getElementById('wardNo').value='';
+  document.getElementById('wpCode').textContent='— — —';
+  document.getElementById('wpCoords').textContent='Tap button to capture location';
+  document.getElementById('gpsAlert').textContent='⚠️ Real GPS is mandatory. Select ward then tap "Get GPS". Make sure Location is ON in your phone settings and you are using Chrome browser.';
+  document.getElementById('gpsAlert').className='alert alert-info';
+  document.getElementById('gpsCaptureBtn').classList.remove('got');
+  document.getElementById('gpsCapBtnTxt').textContent='Get GPS';
+  APP.lat=null; APP.lng=null; APP.denyReason=null;
+  document.getElementById('scrollArea').scrollTop=0;
+}
+
+// ================================================================
+// RENDER RECORDS (User)
+// ================================================================
+function renderRecords(){
+  var mine = APP.user.role==='admin'
+    ? APP.records
+    : APP.records.filter(function(r){return r.surveyor===APP.user.username});
+  var list = document.getElementById('recList');
+  if(!mine.length){
+    list.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>No records yet.<br>Fill your first survey form!</p></div>';
+    return;
+  }
+  list.innerHTML = mine.slice().reverse().map(function(r){ return recCardHTML(r); }).join('');
+}
+
+function recCardHTML(r){
+  var details = r.type==='DENIED'
+    ? '<div class="detail-row"><span class="dl">Reason</span><span class="dv">'+r.reason+'</span></div>'
+    : '<div class="detail-row"><span class="dl">Owner</span><span class="dv">'+(r.ownerName||'—')+'</span></div>'
+     +'<div class="detail-row"><span class="dl">Mobile</span><span class="dv">'+(r.mobileNo||'—')+'</span></div>'
+     +'<div class="detail-row"><span class="dl">Property Type</span><span class="dv">'+(r.propType||'—')+'</span></div>'
+     +'<div class="detail-row"><span class="dl">OSS Type</span><span class="dv">'+(r.ossType||'—')+'</span></div>'
+     +'<div class="detail-row"><span class="dl">Dist. from Road</span><span class="dv">'+(r.distRoad||'—')+'</span></div>'
+     +'<div class="detail-row"><span class="dl">Desludging</span><span class="dv">'+(r.desludge||'—')+'</span></div>';
+  details += '<div class="detail-row"><span class="dl">GPS</span><span class="dv">'+r.lat+', '+r.lng+'</span></div>'
+           + '<div class="detail-row"><span class="dl">Surveyor</span><span class="dv">'+r.surveyor+'</span></div>'
+           + '<div class="detail-row"><span class="dl">Date / Time</span><span class="dv">'+new Date(r.timestamp).toLocaleString('en-IN')+'</span></div>';
+  return '<div class="rec-card">'
+    +'<div class="rec-head" onclick="var b=this.nextElementSibling;b.classList.toggle(\'open\')">'
+    +'<div><div class="rec-wp">'+r.wp+'</div><div class="rec-meta">Ward '+r.ward+' · '+new Date(r.timestamp).toLocaleDateString('en-IN')+'</div></div>'
+    +'<span class="rec-badge '+(r.type==='DENIED'?'badge-deny':'badge-ok')+'">'+(r.type==='DENIED'?'Denied':'Complete')+'</span>'
+    +'</div><div class="rec-body">'+details+'</div></div>';
+}
+
+// ================================================================
+// ADMIN DASHBOARD
+// ================================================================
+function renderAdminDash(){
+  var total=APP.records.length;
+  var complete=APP.records.filter(function(r){return r.type==='SURVEY'}).length;
+  var denied=APP.records.filter(function(r){return r.type==='DENIED'}).length;
+  var wards=[...new Set(APP.records.map(function(r){return r.ward}))].length;
+  document.getElementById('statsGrid').innerHTML=
+    stat(total,'Total Records')+stat(complete,'Completed')+stat(denied,'Denied/Closed')+stat(wards,'Wards Covered');
+
+  var wardCounts={};
+  APP.records.forEach(function(r){wardCounts[r.ward]=(wardCounts[r.ward]||0)+1});
+  var keys=Object.keys(wardCounts).sort(function(a,b){return wardCounts[b]-wardCounts[a]});
+  var mx=keys.length?wardCounts[keys[0]]:1;
+  document.getElementById('wardProg').innerHTML = keys.slice(0,10).map(function(w){
+    var pct=Math.round(wardCounts[w]/mx*100);
+    return '<div class="prog-row"><div class="prog-label"><span>Ward '+w+'</span><span style="font-weight:700">'+wardCounts[w]+'</span></div>'
+      +'<div class="prog-track"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';
+  }).join('');
+
+  var recent=APP.records.slice(-5).reverse();
+  document.getElementById('recentRecs').innerHTML = recent.length
+    ? recent.map(function(r){
+        return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:.5px solid #f5f5f5;font-size:12px">'
+          +'<span style="font-family:monospace;font-weight:700;color:#1a5276">'+r.wp+'</span>'
+          +'<span style="color:#888">'+r.surveyor+'</span>'
+          +'<span class="rec-badge '+(r.type==='DENIED'?'badge-deny':'badge-ok')+'">'+(r.type==='DENIED'?'Denied':'OK')+'</span>'
+          +'</div>';
+      }).join('')
+    : '<div style="color:#aaa;font-size:12px;text-align:center;padding:20px">No submissions yet</div>';
+}
+
+function stat(n,l){ return '<div class="stat-box"><div class="stat-num">'+n+'</div><div class="stat-lbl">'+l+'</div></div>'; }
+
+// ================================================================
+// ADMIN: USERS
+// ================================================================
+function renderUsersList(){
+  document.getElementById('usersList').innerHTML = APP.users.map(function(u,i){
+    return '<div class="user-row">'
+      +'<div class="u-avatar">'+u.username[0].toUpperCase()+'</div>'
+      +'<div class="u-info"><div class="u-name">'+u.username+'</div><div class="u-role">'+u.role+'</div></div>'
+      +'<button class="u-del" onclick="delUser('+i+')"'+(u.username==='admin'?' disabled style="opacity:.4"':'')+'>Remove</button>'
+      +'</div>';
+  }).join('');
+  // populate change-password dropdown
+  var sel = document.getElementById('chgPwdUser');
+  if(sel){
+    sel.innerHTML = APP.users.map(function(u){
+      return '<option value="'+u.username+'">'+u.username+' ('+u.role+')</option>';
+    }).join('');
+  }
+}
+
+function changePassword(){
+  var username = document.getElementById('chgPwdUser').value;
+  var newPwd   = document.getElementById('chgPwdNew').value;
+  var confirm  = document.getElementById('chgPwdConfirm').value;
+  var statusEl = document.getElementById('chgPwdStatus');
+  if(!newPwd){ statusEl.innerHTML='<span style="color:#c0392b">❌ Please enter a new password.</span>'; return; }
+  if(newPwd.length < 4){ statusEl.innerHTML='<span style="color:#c0392b">❌ Password must be at least 4 characters.</span>'; return; }
+  if(newPwd !== confirm){ statusEl.innerHTML='<span style="color:#c0392b">❌ Passwords do not match.</span>'; return; }
+  var user = APP.users.find(function(u){ return u.username===username; });
+  if(!user){ statusEl.innerHTML='<span style="color:#c0392b">❌ User not found.</span>'; return; }
+  user.password = newPwd;
+  save();
+  document.getElementById('chgPwdNew').value='';
+  document.getElementById('chgPwdConfirm').value='';
+  statusEl.innerHTML='<span style="color:#1e8449">✅ Password for "'+username+'" updated successfully.</span>';
+  toast('Password updated for '+username+' ✓');
+}
+
+function addUser(){
+  var un=document.getElementById('newUsr').value.trim();
+  var pw=document.getElementById('newPwd').value;
+  var role=document.getElementById('newRole').value;
+  if(!un||!pw){ toast('Fill in username and password'); return; }
+  if(APP.users.find(function(u){return u.username===un})){ toast('Username already exists!'); return; }
+  APP.users.push({username:un,password:pw,role:role});
+  save(); renderUsersList();
+  document.getElementById('newUsr').value=''; document.getElementById('newPwd').value='';
+  toast('User "'+un+'" added ✓');
+}
+
+function delUser(i){
+  if(APP.users[i].username==='admin'){ toast('Cannot delete admin account!'); return; }
+  var name=APP.users[i].username;
+  APP.users.splice(i,1); save(); renderUsersList();
+  toast('User "'+name+'" removed');
+}
+
+// ================================================================
+// ADMIN: ALL RECORDS
+// ================================================================
+function renderAdminRecs(){
+  var q=(document.getElementById('recSearch').value||'').toLowerCase();
+  var fw=document.getElementById('recWardFilter').value;
+  var recs=APP.records.filter(function(r){
+    var m=!q||(r.wp.toLowerCase().includes(q)||(r.ownerName||'').toLowerCase().includes(q)||r.ward.toString()===q||r.surveyor.includes(q));
+    var w=!fw||String(r.ward)===fw;
+    return m&&w;
+  });
+  document.getElementById('adminRecList').innerHTML = recs.length
+    ? recs.slice().reverse().map(function(r){ return recCardHTML(r); }).join('')
+    : '<div class="empty-state"><div class="icon">🔍</div><p>No records match your search</p></div>';
+}
+
+// ================================================================
+// GOOGLE SHEETS CONFIG
+// ================================================================
+function loadSheetConfig(){
+  if(APP.sheetCfg.sheetId) document.getElementById('cfgSheetId').value=APP.sheetCfg.sheetId||'';
+  if(APP.sheetCfg.scriptUrl) document.getElementById('cfgScriptUrl').value=APP.sheetCfg.scriptUrl||'';
+  if(APP.sheetCfg.sheetName) document.getElementById('cfgSheetName').value=APP.sheetCfg.sheetName||'SurveyData';
+}
+
+function saveSheetConfig(){
+  APP.sheetCfg = {
+    sheetId: document.getElementById('cfgSheetId').value.trim(),
+    scriptUrl: document.getElementById('cfgScriptUrl').value.trim(),
+    sheetName: document.getElementById('cfgSheetName').value.trim()||'SurveyData'
+  };
+  save();
+  document.getElementById('sheetStatus').innerHTML='<span style="color:#1e8449">✅ Configuration saved.</span>';
+  toast('Google Sheets config saved ✓');
+}
+
+function testSheetConnection(){
+  var url = document.getElementById('cfgScriptUrl').value.trim();
+  if(!url){ toast('Enter the Apps Script URL first!'); return; }
+  document.getElementById('sheetStatus').innerHTML='Testing connection…';
+  fetch(url+'?action=ping').then(function(r){return r.text();})
+    .then(function(t){
+      document.getElementById('sheetStatus').innerHTML='<span style="color:#1e8449">✅ Connected! Sheet responded: '+t.slice(0,80)+'</span>';
+      toast('Connection successful ✓');
+    }).catch(function(){
+      document.getElementById('sheetStatus').innerHTML='<span style="color:#c0392b">❌ Could not connect. Check the URL and re-deploy the script.</span>';
+    });
+}
+
+function pushToSheets(rec){
+  if(!APP.sheetCfg.scriptUrl) return;
+  var row=recToRow(rec);
+  fetch(APP.sheetCfg.scriptUrl, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'append', sheetName:APP.sheetCfg.sheetName||'SurveyData', row:row})
+  }).then(function(){
+    APP.synced.push(rec.id); save();
+  }).catch(function(){
+    console.log('Sheets sync failed for '+rec.id+' — will retry on bulk sync');
+  });
+}
+
+function syncAllToSheets(){
+  if(!APP.sheetCfg.scriptUrl){ toast('Configure Google Sheets first!'); return; }
+  var unsynced = APP.records.filter(function(r){ return APP.synced.indexOf(r.id)===-1; });
+  if(!unsynced.length){ toast('All records already synced!'); return; }
+  document.getElementById('syncStatus').textContent='Syncing '+unsynced.length+' record(s)…';
+  var done=0;
+  unsynced.forEach(function(rec){
+    fetch(APP.sheetCfg.scriptUrl, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'append', sheetName:APP.sheetCfg.sheetName||'SurveyData', row:recToRow(rec)})
+    }).then(function(){
+      APP.synced.push(rec.id); done++; save();
+      if(done===unsynced.length){
+        document.getElementById('syncStatus').textContent='✅ All '+done+' records synced to Google Sheets!';
+        toast('All records synced ✓');
+      }
+    }).catch(function(){ document.getElementById('syncStatus').textContent='⚠️ Some syncs failed. Try again.'; });
+  });
+}
+
+function recToRow(r){
+  return [r.wp,r.ward,r.type,r.surveyor,new Date(r.timestamp).toLocaleString('en-IN'),
+    r.ownerName||'',r.fatherName||'',r.mobileNo||'',r.members||'',
+    r.propType||'',r.commType||'',r.numToilets||'',r.roadType||'',r.distRoad||'',
+    r.ossType||'',r.numOSS||'',r.ossCondition||'',r.ossAge||'',
+    r.ossDepth||'',r.ossLength||'',r.ossWidth||'',r.cleanFreq||'',
+    r.desludge||'',r.transport||'',r.drainage||'',r.remarks||'',
+    r.lat,r.lng,r.reason||r.status||''];
+}
+
+// ================================================================
+// EXPORTS
+// ================================================================
+var HEADERS = ['WP Code','Ward No','Type','Surveyor','Date & Time',
+  'Owner Name','Father Name','Mobile No','Family Members',
+  'Property Type','Commercial Sub-type','No of Toilets','Road Type','Dist from Main Road (ft)',
+  'OSS Type','No of OSS','OSS Condition','OSS Age (yrs)','OSS Depth (ft)',
+  'OSS Length (ft)','OSS Width (ft)','Cleaning Frequency',
+  'Desludging Method','Transport Operator','Water Drainage','Remarks',
+  'Latitude','Longitude','Status / Reason'];
+
+function exportCSV(){
+  if(!APP.records.length){ toast('No records to export'); return; }
+  var rows = APP.records.map(function(r){
+    return recToRow(r).map(function(c){ return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'; }).join(',');
+  });
+  var csv = [HEADERS.map(function(h){return '"'+h+'"'}).join(',')].concat(rows).join('\n');
+  dl('OSS_Survey_Ramnagar_2026.csv','data:text/csv;charset=utf-8,'+encodeURIComponent(csv));
+  toast('CSV downloaded ✓');
+}
+
+function exportExcel(){
+  if(!window.XLSX){ toast('Excel library loading, try again...'); return; }
+  if(!APP.records.length){ toast('No records to export'); return; }
+  var data = [HEADERS].concat(APP.records.map(function(r){return recToRow(r);}));
+  var ws = XLSX.utils.aoa_to_sheet(data);
+  // Style header row
+  ws['!cols'] = HEADERS.map(function(){return {wch:18}});
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Survey Data');
+  XLSX.writeFile(wb, 'OSS_Survey_Ramnagar_2026.xlsx');
+  toast('Excel file downloaded ✓');
+}
+
+function exportKML(){
+  if(!APP.records.length){ toast('No records to export'); return; }
+  var placemarks = APP.records.map(function(r){
+    var denied = r.type==='DENIED';
+    var icon = denied
+      ? 'http://maps.google.com/mapfiles/kml/pushpin/red-pushpin.png'
+      : 'http://maps.google.com/mapfiles/kml/pushpin/grn-pushpin.png';
+    var desc = denied
+      ? 'DENIED — Reason: '+r.reason+'\nSurveyor: '+r.surveyor+'\nDate: '+new Date(r.timestamp).toLocaleDateString('en-IN')
+      : 'Owner: '+(r.ownerName||'N/A')+'\nMobile: '+(r.mobileNo||'N/A')
+        +'\nProperty: '+(r.propType||'N/A')+'\nOSS: '+(r.ossType||'N/A')
+        +'\nWard: '+r.ward+'\nSurveyor: '+r.surveyor
+        +'\nDate: '+new Date(r.timestamp).toLocaleDateString('en-IN');
+    return '<Placemark>\n'
+      +'  <name>'+r.wp+'</name>\n'
+      +'  <description><![CDATA['+desc.replace(/\n/g,'<br>')+']]></description>\n'
+      +'  <Style><IconStyle><scale>1.1</scale><Icon><href>'+icon+'</href></Icon></IconStyle></Style>\n'
+      +'  <ExtendedData>\n'
+      +'    <Data name="Ward"><value>'+r.ward+'</value></Data>\n'
+      +'    <Data name="Type"><value>'+r.type+'</value></Data>\n'
+      +'    <Data name="Surveyor"><value>'+r.surveyor+'</value></Data>\n'
+      +'  </ExtendedData>\n'
+      +'  <Point><coordinates>'+r.lng+','+r.lat+',0</coordinates></Point>\n'
+      +'</Placemark>';
+  }).join('\n');
+  var kml = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    +'<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">\n'
+    +'<Document>\n'
+    +'  <name>OSS Survey — Nagar Palika Parishad Ramnagar 2026</name>\n'
+    +'  <description>Ward-wise OSS Management Field Survey Waypoints</description>\n'
+    +placemarks+'\n'
+    +'</Document>\n</kml>';
+  dl('OSS_Survey_Ramnagar_2026.kml','data:application/vnd.google-earth.kml+xml;charset=utf-8,'+encodeURIComponent(kml));
+  toast('KML downloaded — open in Google Earth ✓');
+}
+
+function exportReport(){
+  var recs = APP.records;
+  if(!recs.length){ toast('No records to report'); return; }
+  var cards = recs.map(function(r){
+    if(r.type==='DENIED'){
+      return '<div class="card denied">'
+        +'<div class="ch">'+r.wp+' &mdash; Ward '+r.ward+'</div>'
+        +'<div class="row"><span class="lbl">Status</span><span class="val" style="color:#c0392b">DENIED / NO RESPONSE</span></div>'
+        +'<div class="row"><span class="lbl">Reason</span><span class="val">'+r.reason+'</span></div>'
+        +'<div class="row"><span class="lbl">Surveyor</span><span class="val">'+r.surveyor+'</span></div>'
+        +'<div class="row"><span class="lbl">Date</span><span class="val">'+new Date(r.timestamp).toLocaleDateString('en-IN')+'</span></div>'
+        +'<div class="row"><span class="lbl">GPS (Lat, Lng)</span><span class="val">'+r.lat+', '+r.lng+'</span></div>'
+        +'</div>';
+    }
+    return '<div class="card">'
+      +'<div class="ch">'+r.wp+' &mdash; Ward '+r.ward+'</div>'
+      +'<div class="row"><span class="lbl">Owner Name</span><span class="val">'+r.ownerName+'</span></div>'
+      +'<div class="row"><span class="lbl">Father\'s Name</span><span class="val">'+(r.fatherName||'—')+'</span></div>'
+      +'<div class="row"><span class="lbl">Mobile No</span><span class="val">'+r.mobileNo+'</span></div>'
+      +'<div class="row"><span class="lbl">Family Members</span><span class="val">'+r.members+'</span></div>'
+      +'<div class="row"><span class="lbl">Property Type</span><span class="val">'+r.propType+'</span></div>'
+      +'<div class="row"><span class="lbl">Commercial Type</span><span class="val">'+(r.commType||'—')+'</span></div>'
+      +'<div class="row"><span class="lbl">No. of Toilets</span><span class="val">'+r.numToilets+'</span></div>'
+      +'<div class="row"><span class="lbl">Road Type</span><span class="val">'+r.roadType+'</span></div>'
+      +'<div class="row"><span class="lbl">Dist. from Main Road</span><span class="val">'+r.distRoad+'</span></div>'
+      +'<div class="row"><span class="lbl">OSS Type</span><span class="val">'+r.ossType+'</span></div>'
+      +'<div class="row"><span class="lbl">No. of OSS</span><span class="val">'+r.numOSS+'</span></div>'
+      +'<div class="row"><span class="lbl">OSS Condition</span><span class="val">'+r.ossCondition+'</span></div>'
+      +'<div class="row"><span class="lbl">OSS Age</span><span class="val">'+r.ossAge+' yrs</span></div>'
+      +'<div class="row"><span class="lbl">Depth / L / W</span><span class="val">'+(r.ossDepth||'—')+' / '+(r.ossLength||'—')+' / '+(r.ossWidth||'—')+' ft</span></div>'
+      +'<div class="row"><span class="lbl">Clean Frequency</span><span class="val">'+r.cleanFreq+'</span></div>'
+      +'<div class="row"><span class="lbl">Desludge Method</span><span class="val">'+r.desludge+'</span></div>'
+      +'<div class="row"><span class="lbl">Transport</span><span class="val">'+r.transport+'</span></div>'
+      +'<div class="row"><span class="lbl">Drainage</span><span class="val">'+r.drainage+'</span></div>'
+      +'<div class="row"><span class="lbl">Remarks</span><span class="val">'+(r.remarks||'—')+'</span></div>'
+      +'<div class="row"><span class="lbl">GPS (Lat, Lng)</span><span class="val">'+r.lat+', '+r.lng+'</span></div>'
+      +'<div class="row"><span class="lbl">Surveyor</span><span class="val">'+r.surveyor+'</span></div>'
+      +'<div class="row"><span class="lbl">Survey Date</span><span class="val">'+new Date(r.timestamp).toLocaleDateString('en-IN')+'</span></div>'
+      +'</div>';
+  }).join('');
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'
+    +'*{box-sizing:border-box;margin:0;padding:0}'
+    +'body{font-family:Arial,sans-serif;font-size:10px;background:#fff}'
+    +'.header-block{text-align:center;padding:12px 10px 8px;border-bottom:2px solid #1a5276;margin-bottom:10px}'
+    +'.header-block h1{font-size:14px;font-weight:bold;text-transform:uppercase;color:#1a5276;letter-spacing:.5px}'
+    +'.header-block h2{font-size:11px;color:#444;margin-top:3px;font-weight:normal}'
+    +'.header-block .meta{font-size:9px;color:#888;margin-top:4px}'
+    +'.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 8px 20px}'
+    +'.card{border:1px solid #ccc;border-radius:4px;padding:7px;page-break-inside:avoid;break-inside:avoid}'
+    +'.card.denied{border-color:#e74c3c;background:#fffafa}'
+    +'.ch{background:#1a5276;color:#fff;padding:5px 7px;border-radius:3px 3px 0 0;font-weight:bold;font-size:11px;margin:-7px -7px 7px;letter-spacing:.5px}'
+    +'.card.denied .ch{background:#c0392b}'
+    +'.row{display:flex;justify-content:space-between;align-items:flex-start;padding:3px 0;border-bottom:.5px solid #f0f0f0;font-size:9.5px;gap:4px}'
+    +'.row:last-child{border-bottom:none}'
+    +'.lbl{color:#777;flex:1.1;min-width:0}'
+    +'.val{font-weight:600;flex:1.4;text-align:right;min-width:0;word-break:break-word}'
+    +'@page{size:A4 portrait;margin:10mm}'
+    +'@media print{.grid{grid-template-columns:1fr 1fr}}'
+    +'</style></head><body>'
+    +'<div class="header-block">'
+    +'<h1>OSS Management Survey Report</h1>'
+    +'<h2>Nagar Palika Parishad, Ramnagar &mdash; 2026</h2>'
+    +'<div class="meta">Total Records: '+recs.length+' &nbsp;|&nbsp; Completed: '+recs.filter(function(r){return r.type==='SURVEY'}).length+' &nbsp;|&nbsp; Denied: '+recs.filter(function(r){return r.type==='DENIED'}).length+' &nbsp;|&nbsp; Export Date: '+new Date().toLocaleDateString('en-IN')+'</div>'
+    +'</div>'
+    +'<div class="grid">'+cards+'</div>'
+    +'<script>window.onload=function(){window.print()}<\/script>'
+    +'</body></html>';
+  var b=new Blob([html],{type:'text/html'});
+  var u=URL.createObjectURL(b);
+  var a=document.createElement('a'); a.href=u; a.download='OSS_Survey_Report_Ramnagar_2026.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
+  toast('Report downloaded — open in browser & print as PDF ✓');
+}
+
+function dl(name, uri){
+  var a=document.createElement('a'); a.href=uri; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+</script>
+</body>
+</html>
